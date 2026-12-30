@@ -1,0 +1,25 @@
+---
+interface Props {
+  name: 'mark' | 'email' | 'link' | 'pdf';
+}
+
+const { name } = Astro.props;
+---
+
+{name === 'mark' ? (
+  <svg class="site-mark" viewBox="0 0 44 44" aria-hidden="true" width="44" height="44">
+    <path d="M22 4 39 14v16L22 40 5 30V14Z M5 14l17 10 17-10M22 24v16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/>
+    <g fill="currentColor">
+      <circle cx="22" cy="4" r="3.6"/><circle cx="39" cy="14" r="3.6"/>
+      <circle cx="39" cy="30" r="3.6"/><circle cx="22" cy="40" r="3.6"/>
+      <circle cx="5" cy="30" r="3.6"/><circle cx="5" cy="14" r="3.6"/>
+    </g>
+    <circle cx="22" cy="24" r="5" fill="#e57543"/>
+  </svg>
+) : (
+  <svg class="inline-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    {name === 'email' && <><rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="m3 6 9 7 9-7"/></>}
+    {name === 'link' && <><path d="M10 13a4 4 0 0 0 6 .5l4-4a4 4 0 0 0-5.7-5.7L12 6"/><path d="M14 11a4 4 0 0 0-6-.5l-4 4a4 4 0 0 0 5.7 5.7L12 18"/></>}
+    {name === 'pdf' && <><path d="M6 2.5h7l5 5v14H6zM13 2.5v5h5M9 12h6M9 16h5"/></>}
+  </svg>
+)}

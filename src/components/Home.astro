@@ -1,0 +1,127 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { copy, news, profile, publications, type Language } from '../data/home';
+import '../styles/home.css';
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const labels = copy[language];
+const isEnglish = language === 'en';
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const englishUrl = base;
+const chineseUrl = `${base}zh/`;
+const currentUrl = isEnglish ? englishUrl : chineseUrl;
+const languageSwitch = isEnglish
+  ? { href: chineseUrl, lang: 'zh-CN', label: '中文' }
+  : { href: englishUrl, lang: 'en', label: 'English' };
+---
+
+<!doctype html>
+<html lang={labels.locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={labels.bio[0]} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="alternate" hreflang="en" href={englishUrl} />
+    <link rel="alternate" hreflang="zh-CN" href={chineseUrl} />
+    <title>{labels.name}</title>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#about">{labels.skip}</a>
+    <header class="site-header shell">
+      <a class="wordmark" href={currentUrl}>
+        <Icon name="mark" />
+        <span>{labels.name}</span>
+      </a>
+      <nav class="site-nav" aria-label={labels.nav}>
+        <a href="#about">{labels.about}</a>
+        <a href="#publications">{labels.publications}</a>
+        <a href="#news">{labels.news}</a>
+        <a class="language-link" href={languageSwitch.href} lang={languageSwitch.lang} hreflang={languageSwitch.lang}>
+          {languageSwitch.label}
+        </a>
+      </nav>
+    </header>
+
+    <main class="shell">
+      <section id="about" class="intro" aria-labelledby="name" tabindex="-1">
+        <div class="intro-text">
+          <h1 id="name">{labels.name}</h1>
+          <a class="affiliation" href={profile.university[language]}>{labels.university}</a>
+          <div class="bio">
+            {labels.bio.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+          <a class="contact" href={`mailto:${profile.email}`}>
+            <Icon name="email" />
+            {profile.email}
+          </a>
+        </div>
+        <img class="portrait" src={`${base}images/portrait.png`} alt={labels.portrait} width="438" height="486" fetchpriority="high" />
+      </section>
+
+      <section id="publications" class="publications" aria-labelledby="publications-heading">
+        <h2 id="publications-heading" class="section-heading">{labels.publications}</h2>
+        {publications.map((publication) => {
+          const titleId = `${publication.key}-title`;
+
+          return (
+            <article class="paper" aria-labelledby={titleId}>
+              <div class="paper-text">
+                <p class="paper-meta" lang="en">
+                  <span class="venue">{publication.venue}</span>
+                  <span>{publication.shortTitle}</span>
+                </p>
+                <h3 id={titleId} lang="en">{publication.title}</h3>
+                <p class="authors">
+                  <span lang="en">
+                    {publication.authors.map((author, index) => (
+                      <>{index > 0 && (publication.authors.length === 2 ? ' and ' : ', ')}{author === 'Wenli Duan' ? <strong>{author}</strong> : author}</>
+                    ))}
+                  </span>
+                  {publication.coFirst && <> · {labels.coFirst}</>}
+                </p>
+                <p class="paper-summary">{publication.summary[language]}</p>
+                <ul class="paper-links" role="list">
+                  <li><a href={publication.paper.url}><Icon name="link" />{publication.paper.label}</a></li>
+                  <li><a href={publication.pdf} aria-label={`${publication.shortTitle} PDF`}><Icon name="pdf" />PDF</a></li>
+                </ul>
+              </div>
+              <figure class="paper-figure">
+                <a class="figure-link" href={publication.illustration.src} aria-label={`${labels.viewFigure} · ${publication.shortTitle}`}>
+                  <Image src={publication.illustration} alt={publication.illustrationAlt[language]} width={660} format="webp" loading="eager" decoding="auto" />
+                  <span>{labels.viewFigure}</span>
+                </a>
+              </figure>
+            </article>
+          );
+        })}
+      </section>
+
+      <section id="news" class="news" aria-labelledby="news-heading">
+        <h2 id="news-heading" class="section-heading">{labels.news}</h2>
+        <ul class="news-list" role="list">
+          {news.map((item) => {
+            const [before, link, after] = item.text[language];
+
+            return (
+              <li>
+                <time datetime={item.date}>{item.date.replaceAll('-', '.')}</time>
+                <p>{before}<a href={item.href}>{link}</a>{after}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer shell">
+      <span>© 2026 {labels.name}</span>
+      <a href="#top">{labels.backToTop}</a>
+    </footer>
+  </body>
+</html>
